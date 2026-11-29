@@ -34,11 +34,15 @@ python build_tools/build_local.py "D:/Games/World_of_Tanks_CN/res/packages" "D:/
 
 ## 安装与卸载
 
-1. 退出游戏。先将旧版 `solid_color_reticle_*.wotmod` 移出 `mods`。整包安装时，也将不同版本的 `aslain.modmenu_*.wotmod` 和 `net.openwg.gameface_*.wotmod` 移出，以便每个模组只加载一个版本。
-2. 将 ZIP 解压到游戏根目录并保留 `mods` 目录结构。如果整合包已提供兼容的 ModMenu 和 Gameface，可保留它们，只手动复制 `solid_color_reticle_4.7.0.wotmod` 到 `mods/2.4.2.0/`。
-3. 进车库后打开 ModMenu，选择「纯色瞄准」。保存设置后，它们会在下一场战斗生效。
+### 安装方法
 
-卸载纯色瞄准时，移除 `solid_color_reticle_4.7.0.wotmod`。如果没有其他模组使用 ModMenu 或 Gameface，可同时移除各自的 `.wotmod`。
+1. 退出游戏，从 [GitHub Releases](https://github.com/itkzj/solid-color-reticle/releases) 下载与当前游戏版本匹配的纯色瞄准安装 ZIP。升级时，先从 `mods/<当前游戏版本>/` 移出旧的 `solid_color_reticle_*.wotmod`。
+2. 将 ZIP 解压到游戏根目录，保留压缩包里的 `mods` 目录结构。已有兼容的 Aslain ModMenu 和 OpenWG Gameface 时，可以只将 ZIP 里的 `solid_color_reticle_*.wotmod` 复制到 `mods/<当前游戏版本>/`。同一个依赖只保留一个版本。
+3. 启动游戏，在车库打开 ModMenu，选择「纯色瞄准」。保存设置后，从下一场战斗生效。
+
+### 卸载方法
+
+退出游戏，从安装时使用的 `mods/<游戏版本>/` 目录移除 `solid_color_reticle_*.wotmod`。如果 Aslain ModMenu 或 OpenWG Gameface 是随本模组安装的，且没有其他模组使用，可一并移除相应的 `aslain.modmenu_*.wotmod` 或 `net.openwg.gameface_*.wotmod`。
 
 ## 许可
 
