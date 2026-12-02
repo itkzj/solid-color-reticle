@@ -9,17 +9,11 @@ METHODS='''
             if(!whiteBlade) { whiteBlade=new WhiteBladeHUD(ARTY); addChild(whiteBlade); }
             return whiteBlade;
         }
-        private function clean(event:Event=null):void {
-            var h:WhiteBladeHUD=hud();
-            // Settings has no battle Python bridge. Seed only missing illustrative fields.
-            if(!previewSeeded && parent && getQualifiedClassName(parent)=="AimSettings") {
-                previewSeeded=true;
-                h.seedPreview();
-            }
+        private function hideReplacedArt():void {
             for(var i:int=0;i<numChildren;i++) {
                 var child:DisplayObject=getChildAt(i);
                 // Keep native special-mechanic indicators functional; hide only replaced art.
-                if(child!=h && child!=cassetteMC && HIDE.indexOf(child.name)>=0)child.visible=false;
+                if(child!=whiteBlade && child!=cassetteMC && HIDE.indexOf(child.name)>=0)child.visible=false;
                 // ponytail: the pinned strategic timeline has one direct Shape (the stock side arcs); recheck on a client update.
                 if(ARTY && (child is Shape || child is ArtyIndicationScale || child is ArtyShotIndicatorsPanel)) {
                     child.visible=false;
@@ -27,6 +21,15 @@ METHODS='''
             }
             if(quickReloadingTimerTextField)quickReloadingTimerTextField.visible=false;
             HIDE_NATIVE_ZOOM
+        }
+        private function clean(event:Event=null):void {
+            var h:WhiteBladeHUD=hud();
+            // Settings has no battle Python bridge. Seed only missing illustrative fields.
+            if(!previewSeeded && parent && getQualifiedClassName(parent)=="AimSettings") {
+                previewSeeded=true;
+                h.seedPreview();
+            }
+            hideReplacedArt();
             if(h.parent!=this)addChild(h);
             if(ARTY)WhiteBladeMarkers.apply(parent);
             refreshStyle(h);
@@ -50,12 +53,15 @@ METHODS='''
         override public function setComponentsAlpha(net:Number,center:Number,reload:Number,hp:Number,clip:Number,time:Number,other:Number):void {
             super.setComponentsAlpha(net,center,reload,hp,clip,time,other);refreshStyle(hud());
         }
+        private function hideReloadingTimeFields():void {
+            if(timerProgressTextField)timerProgressTextField.visible=false;
+            if(timerCompleteTextField)timerCompleteTextField.visible=false;
+        }
         override protected function updateReloadingState():void {
             super.updateReloadingState();
             // Native state and progress updates can re-show these before the next frame.
             if(reloadingAnimationMC)reloadingAnimationMC.visible=false;
-            if(timerProgressTextField)timerProgressTextField.visible=false;
-            if(timerCompleteTextField)timerCompleteTextField.visible=false;
+            hideReloadingTimeFields();
         }
         override public function setReloadingState(v:String):void {super.setReloadingState(v);var h:WhiteBladeHUD=hud();h.setReloadState(v);h.refresh();}
         override public function setReloadingAsPercent(v:Number):void {super.setReloadingAsPercent(v);var h:WhiteBladeHUD=hud();h.setReloadPercent(v);h.refresh();}
@@ -93,6 +99,38 @@ METHODS='''
 '''
 
 
+SWITCH_METHODS='''
+        // The game reapplies these settings when it activates a view.
+        override public function setVisibleNet(mask:int):void {
+            super.setVisibleNet(mask);
+            if(netMC)netMC.visible=false;
+            if(netSeparator)netSeparator.visible=false;
+        }
+        override public function setNetSeparatorVisible(value:Boolean):void {
+            super.setNetSeparatorVisible(value);
+            if(netSeparator)netSeparator.visible=false;
+        }
+        override public function setNetType(value:Number):void {
+            super.setNetType(value);
+            // The selected frame can replace named timeline children.
+            hideReplacedArt();
+        }
+        override public function showReloadingTimeField(value:Boolean):void {
+            super.showReloadingTimeField(value);
+            hideReloadingTimeFields();
+            if(quickReloadingTimerTextField)quickReloadingTimerTextField.visible=false;
+        }
+        override public function setQuickReloadingTime(active:Boolean,cooldown:String):void {
+            super.setQuickReloadingTime(active,cooldown);
+            if(quickReloadingTimerTextField)quickReloadingTimerTextField.visible=false;
+        }
+        override public function blinkReloadTime(value:int):void {
+            super.blinkReloadTime(value);
+            if(reloadTimeBlink)reloadTimeBlink.visible=false;
+        }
+'''
+
+
 def render(mode):
     if mode not in MODES:
         raise ValueError("Unknown crosshair mode: " + mode)
@@ -102,6 +140,8 @@ def render(mode):
     body='package {\nimport flash.events.Event; import flash.display.DisplayObject; import flash.geom.Rectangle; import flash.utils.getQualifiedClassName;\nimport flash.display.Shape; import net.wg.gui.components.crosshairPanel.components.artyScale.ArtyIndicationScale;\nimport net.wg.gui.components.crosshairPanel.components.artyShot.ArtyShotIndicatorsPanel;\npublic class '+old+' extends '+base+' {\n'
     body+='private const ARTY:Boolean='+str(arty).lower()+';\n'
     body+='private const HIDE:Array=["timerProgressTextField","timerCompleteTextField","reloadTimeBlink","reloadingBar","reloadingAnimationMC","healthBarMC","centerMC","netMC","netSeparator","distance","averageDamage"];\n'
-    body+='public function '+old+'(){super();addEventListener(Event.ENTER_FRAME,clean);}\n'
+    hide_on_init = '' if arty else 'hideReplacedArt();'
+    body+='public function '+old+'(){super();'+hide_on_init+'addEventListener(Event.ENTER_FRAME,clean);}\n'
     hide_zoom = '            if(zoomTF)zoomTF.visible=false;\n' if mode == 'sniper' else ''
-    return body + METHODS.replace('            HIDE_NATIVE_ZOOM\n', hide_zoom).replace('HIDE_ZOOM_NOW ', hide_zoom.strip() + ' ' if hide_zoom else '') + '\n}}\n'
+    methods = METHODS.replace('            HIDE_NATIVE_ZOOM\n', hide_zoom).replace('HIDE_ZOOM_NOW ', hide_zoom.strip() + ' ' if hide_zoom else '')
+    return body + methods + ('' if arty else SWITCH_METHODS) + '\n}}\n'

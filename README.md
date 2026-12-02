@@ -1,6 +1,6 @@
 # 纯色瞄准
 
-纯色瞄准是《坦克世界》准星模组，覆盖街机、狙击和火炮战略模式。当前版本 **V4.7.0** 适配游戏 **2.4.2.0**。[下载与发布说明](https://github.com/itkzj/solid-color-reticle/releases/tag/V4.7.0)
+纯色瞄准是《坦克世界》准星模组，覆盖街机、狙击和火炮战略模式。当前版本 **V4.7.1** 适配游戏 **2.4.2.0**。[下载与发布说明](https://github.com/itkzj/solid-color-reticle/releases/tag/V4.7.1)
 
 ## 功能
 
@@ -27,7 +27,7 @@ python27/python.exe                  Python 2.7，用于生成游戏加载的字
 在仓库根目录运行下列命令，将前两个参数替换为游戏的 `res/packages` 目录和你的工具目录。请在仓库之外选择一个尚未存在的输出 ZIP 路径。
 
 ```powershell
-python build_tools/build_local.py "D:/Games/World_of_Tanks_CN/res/packages" "D:/wot-build-tools" "../纯色瞄准V4.7.0beat.zip"
+python build_tools/build_local.py "D:/Games/World_of_Tanks_CN/res/packages" "D:/wot-build-tools" "../V4.7.1.zip"
 ```
 
 每次构建都会从 GitHub 查询并下载 [Aslain ModMenu](https://github.com/Aslain/modmenu/releases/latest) 最新正式版，同时从 GitLab 下载已验证的 [OpenWG Gameface v1.2.2](https://gitlab.com/openwg/wot.gameface/-/releases/v1.2.2)。构建需要联网，下载或校验失败时会停止生成安装包。如果日后 ModMenu 提高 Gameface 的最低版本要求，需更新构建器固定的 Gameface 版本。

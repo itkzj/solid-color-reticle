@@ -19,7 +19,7 @@ AS3 = ROOT / 'src/as3'
 CLIENT = ROOT / 'src/client'
 FLASH = 'res/gui/flash/'
 GAME_VERSION = '2.4.2.0'
-MOD_VERSION = '4.7.0'
+MOD_VERSION = '4.7.1'
 MODS = f'mods/{GAME_VERSION}/'
 # ponytail: pinned to the tested client build, verify linkages before updating.
 HUD_TAG = {'arcade': (2, 175, 'b01afd2d80f050c5ea557088a0cad88c00f3fd4753ee6806b9d6e1bc96b2838d'),
