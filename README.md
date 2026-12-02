@@ -12,7 +12,7 @@
 
 ## 在 Windows 上构建
 
-准备 Python 3、国服 2.4.2.0 客户端和一个工具目录。按以下相对路径放置构建依赖。
+准备 Python 3、国服 2.4.2.1 客户端和一个工具目录。按以下相对路径放置构建依赖。
 
 ```text
 jre/jdk-21.0.13+9-jre/bin/java.exe   Java 21
@@ -24,10 +24,12 @@ extlib/battleCrosshairsApp.swc        与客户端匹配的准星编译外部库
 python27/python.exe                  Python 2.7，用于生成游戏加载的字节码
 ```
 
+从目标客户端的 `res/packages/gui-part1.pkg` 提取 `gui/flash/battleCrosshairsApp.swf`，使用 FFDec 的 `-swf2swc <输出 SWC> <输入 SWF>` 命令生成编译外部库。构建器会核对库内准星主程序的字节码。库保存在其他目录时，可用 `--crosshair-library <路径>` 指定。
+
 在仓库根目录运行下列命令，将前两个参数替换为游戏的 `res/packages` 目录和你的工具目录。请在仓库之外选择一个尚未存在的输出 ZIP 路径。
 
 ```powershell
-python build_tools/build_local.py "D:/Games/World_of_Tanks_CN/res/packages" "D:/wot-build-tools" "../V4.7.1.zip"
+python build_tools/build_local.py "D:/Games/World_of_Tanks_CN/res/packages" "D:/wot-build-tools" "../V4.7.2.zip"
 ```
 
 每次构建都会从 GitHub 查询并下载 [Aslain ModMenu](https://github.com/Aslain/modmenu/releases/latest) 最新正式版，同时从 GitLab 下载已验证的 [OpenWG Gameface v1.2.2](https://gitlab.com/openwg/wot.gameface/-/releases/v1.2.2)。构建需要联网，下载或校验失败时会停止生成安装包。如果日后 ModMenu 提高 Gameface 的最低版本要求，需更新构建器固定的 Gameface 版本。

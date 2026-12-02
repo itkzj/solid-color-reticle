@@ -11,6 +11,7 @@ import struct
 import subprocess
 from tempfile import TemporaryDirectory
 from urllib.request import Request, urlopen
+from xml.etree import ElementTree
 from zipfile import ZipFile, ZIP_STORED
 import zlib
 
@@ -18,14 +19,15 @@ ROOT = Path(__file__).resolve().parents[1]
 AS3 = ROOT / 'src/as3'
 CLIENT = ROOT / 'src/client'
 FLASH = 'res/gui/flash/'
-GAME_VERSION = '2.4.2.0'
-MOD_VERSION = '4.7.1'
+GAME_VERSION = '2.4.2.1'
+MOD_VERSION = '4.7.2'
 MODS = f'mods/{GAME_VERSION}/'
 # ponytail: pinned to the tested client build, verify linkages before updating.
 HUD_TAG = {'arcade': (2, 175, 'b01afd2d80f050c5ea557088a0cad88c00f3fd4753ee6806b9d6e1bc96b2838d'),
            'sniper': (4, 249, '4a7323c746bd0657951b5381035d87625aacf922d328e45095fa656c59a3e6be'),
            'strategic': (3, 61, '1174e9997e83c47c820fe3a13ea99ad52abee71dd6a8c93e06e40d6068bd1734')}
 CONTROLS_SHA = 'a0e318c7ee469629e86c6b72282fae5d1423c28e0f3bfbd589feaaf7e65c4565'
+CROSSHAIRS_APP_SHA = 'eac5774ab11632dfeced050cd898eda50f62142a7cfe9a3a4148adb8da7c2816'
 PYTHON = {'mod_white_blade': 'res/scripts/client/gui/mods/mod_white_blade.pyc',
           'white_blade_minimum': 'res/scripts/client/white_blade_minimum.pyc',
           'white_blade_geometry': 'res/scripts/client/white_blade_geometry.pyc',
@@ -183,10 +185,28 @@ def stub_source(mode):
             f'public class WhiteBlade{title}Base extends {parent} {{}} }}\n')
 
 
-def compile_adapter(tools, work, main, stubs, adapters):
+def verify_crosshair_library(packages, crosshair_library):
+    stock = read_stock(packages, 1, 'battleCrosshairsApp.swf', CROSSHAIRS_APP_SHA)
+
+    def scripts(swf):
+        for code, data, _ in read_swf(swf)[1]:
+            if code == 82:
+                end = data.index(b'\0', 4)
+                yield data[4:end].decode('utf-8'), data[end + 1:]
+
+    ((_, bytecode),) = scripts(stock)
+    with ZipFile(crosshair_library) as archive:
+        library = archive.read('library.swf')
+        catalog = ElementTree.fromstring(archive.read('catalog.xml'))
+    listed = {entry.get('name') for entry in catalog.findall(".//{*}library[@path='library.swf']/{*}script")}
+    require(any(name in listed and abc == bytecode for name, abc in scripts(library)),
+            'Regenerate battleCrosshairsApp.swc from the target client SWF')
+
+
+def compile_adapter(tools, crosshair_library, work, main, stubs, adapters):
     java = tools / 'jre/jdk-21.0.13+9-jre/bin/java.exe'
     flex = tools / 'flex'
-    external = [tools / 'playerglobal32_0.swc', tools / 'extlib/battleCrosshairsApp.swc']
+    external = [tools / 'playerglobal32_0.swc', crosshair_library]
     common = ['+flexlib=' + str(flex / 'frameworks'), '-load-config=',
               '-compiler.library-path=', '-compiler.theme=', '-debug=false', '-optimize=true',
               '-compiler.actionscript-file-encoding=UTF-8', '-target-player=11.4', '-swf-version=17']
@@ -250,8 +270,11 @@ def menu_files():
     return {MODS + name: data, MODS + gameface: loader, 'OpenWG-Gameface-LICENSE.txt': license_text}
 
 
-def build(packages, tools, output):
+def build(packages, tools, output, *, crosshair_library=None):
     require(not output.exists(), 'Output already exists')
+    if crosshair_library is None:
+        crosshair_library = tools / 'extlib/battleCrosshairsApp.swc'
+    verify_crosshair_library(packages, crosshair_library)
     controls_filename = 'crosshairControls.swf'
     stock_controls = read_stock(packages, 1, controls_filename, CONTROLS_SHA)
     dependencies = menu_files()
@@ -264,7 +287,8 @@ def build(packages, tools, output):
             title = mode.title()
             name, base = f'Crosshair{title}UI', f'WhiteBlade{title}Base'
             stock = read_stock(packages, part, filename, fingerprint)
-            donor = compile_adapter(tools, scratch / mode, name, {base: stub_source(mode)}, {name: render(mode)})
+            donor = compile_adapter(tools, crosshair_library, scratch / mode, name,
+                                    {base: stub_source(mode)}, {name: render(mode)})
             aliases = None
             if mode == 'strategic':
                 aliases = {b'WhiteBladeHUD': b'WhiteBladeStrategicHUD',
@@ -278,7 +302,7 @@ def build(packages, tools, output):
             'package { import flash.display.Sprite; public class SolidReticleLinkages extends Sprite {'
             'public function SolidReticleLinkages() {} '
             'private var linkages:Array = [' + ','.join(links) + ']; }}')
-        donor = compile_adapter(tools, scratch / 'controls', 'SolidReticleLinkages',
+        donor = compile_adapter(tools, crosshair_library, scratch / 'controls', 'SolidReticleLinkages',
                                 {bases[name]: controls['stub'](name) for name in links}, adapters)
         files[FLASH + controls_filename] = insert_adapter(
             stock_controls, donor, {name: (link[0], bases[name]) for name, link in links.items()})
@@ -309,5 +333,8 @@ if __name__ == '__main__':
     parser.add_argument('packages', type=Path, help='Installed client res/packages directory')
     parser.add_argument('tools', type=Path, help='Existing local Java, Flex, SDK and Python 2.7 tools')
     parser.add_argument('output', type=Path, help='New private test ZIP outside the source repository')
+    parser.add_argument('--crosshair-library', type=Path,
+                        help='Target client SWC (defaults to extlib/battleCrosshairsApp.swc under tools)')
     args = parser.parse_args()
-    build(args.packages.resolve(), args.tools.resolve(), args.output.resolve())
+    build(args.packages.resolve(), args.tools.resolve(), args.output.resolve(),
+          crosshair_library=args.crosshair_library.resolve() if args.crosshair_library else None)
