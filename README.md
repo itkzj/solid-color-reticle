@@ -1,6 +1,6 @@
 # 纯色瞄准
 
-纯色瞄准是《坦克世界》准星模组，覆盖街机、狙击和火炮战略模式。当前版本 **V4.7.3** 适配《坦克世界》**国服 2.4.2.1**。 [下载与发布说明](https://github.com/itkzj/solid-color-reticle/releases/tag/V4.7.3)
+纯色瞄准是《坦克世界》准星模组，覆盖街机、狙击和火炮战略模式。当前版本 **V4.7.3(2.4.2.2)** 适配《坦克世界》**国服 2.4.2.2**。 [下载与发布说明](<https://github.com/itkzj/solid-color-reticle/releases/tag/V4.7.3(2.4.2.2)>)
 
 ## 功能
 
@@ -12,7 +12,7 @@
 
 ## 在 Windows 上构建
 
-准备 Python 3、国服 2.4.2.1 客户端和一个工具目录。按以下相对路径放置构建依赖。
+准备 Python 3、国服 2.4.2.2 客户端和一个工具目录。按以下相对路径放置构建依赖。
 
 ```text
 jre/jdk-21.0.13+9-jre/bin/java.exe   Java 21
@@ -29,16 +29,16 @@ python27/python.exe                  Python 2.7，用于生成游戏加载的字
 在仓库根目录运行下列命令，将前两个参数替换为游戏的 `res/packages` 目录和你的工具目录。请在仓库之外选择一个尚未存在的输出 ZIP 路径。
 
 ```powershell
-python build_tools/build_local.py "D:/Games/World_of_Tanks_CN/res/packages" "D:/wot-build-tools" "../solid-color-reticle-V4.7.3.zip"
+python build_tools/build_local.py "D:/Games/World_of_Tanks_CN/res/packages" "D:/wot-build-tools" "../solid-color-reticle-V4.7.3(2.4.2.2).zip"
 ```
 
-每次构建都会从 GitHub 查询并下载 [Aslain ModMenu](https://github.com/Aslain/modmenu/releases/latest) 最新正式版，同时从 GitLab 下载已验证的 [OpenWG Gameface v1.2.2](https://gitlab.com/openwg/wot.gameface/-/releases/v1.2.2)。构建需要联网，下载或校验失败时会停止生成安装包。如果日后 ModMenu 提高 Gameface 的最低版本要求，需更新构建器固定的 Gameface 版本。
+当前 V4.7.3(2.4.2.2) 安装包随带 Aslain ModMenu v2.1.22 和 OpenWG Gameface v1.2.2。每次构建都会从 GitHub 查询并下载 [Aslain ModMenu](https://github.com/Aslain/modmenu/releases/latest) 最新正式版，同时从 GitLab 下载已验证的 [OpenWG Gameface v1.2.2](https://gitlab.com/openwg/wot.gameface/-/releases/v1.2.2)。构建需要联网，下载或校验失败时会停止生成安装包。如果日后 ModMenu 提高 Gameface 的最低版本要求，需更新构建器固定的 Gameface 版本。
 
 ## 安装与卸载
 
 ### 安装方法
 
-1. 退出游戏，从 [GitHub Releases](https://github.com/itkzj/solid-color-reticle/releases) 下载与当前游戏版本匹配的纯色瞄准安装 ZIP。升级时，先从 `mods/<当前游戏版本>/` 移出旧的 `solid_color_reticle_*.wotmod`。
+1. 退出游戏，从 [GitHub Releases](https://github.com/itkzj/solid-color-reticle/releases) 下载与当前游戏版本匹配的纯色瞄准安装 ZIP。从旧版本升级时，先从 `mods/2.4.2.1/` 移出旧的 `solid_color_reticle_*.wotmod`，再按下一步安装到 `mods/2.4.2.2/`。
 2. 将 ZIP 解压到游戏根目录，保留压缩包里的 `mods` 目录结构。已有兼容的 Aslain ModMenu 和 OpenWG Gameface 时，可以只将 ZIP 里的 `solid_color_reticle_*.wotmod` 复制到 `mods/<当前游戏版本>/`。同一个依赖只保留一个版本。
 3. 启动游戏，在车库打开 ModMenu，选择「纯色瞄准」。保存设置后，从下一场战斗生效。
 

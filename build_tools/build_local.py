@@ -19,15 +19,15 @@ ROOT = Path(__file__).resolve().parents[1]
 AS3 = ROOT / 'src/as3'
 CLIENT = ROOT / 'src/client'
 FLASH = 'res/gui/flash/'
-GAME_VERSION = '2.4.2.1'
-MOD_VERSION = '4.7.3'
+GAME_VERSION = '2.4.2.2'
+MOD_VERSION = '4.7.3(2.4.2.2)'
 MODS = f'mods/{GAME_VERSION}/'
 # ponytail: pinned to the tested client build, verify linkages before updating.
 HUD_TAG = {'arcade': (2, 175, 'b01afd2d80f050c5ea557088a0cad88c00f3fd4753ee6806b9d6e1bc96b2838d'),
            'sniper': (4, 249, '4a7323c746bd0657951b5381035d87625aacf922d328e45095fa656c59a3e6be'),
            'strategic': (3, 61, '1174e9997e83c47c820fe3a13ea99ad52abee71dd6a8c93e06e40d6068bd1734')}
 CONTROLS_SHA = 'a0e318c7ee469629e86c6b72282fae5d1423c28e0f3bfbd589feaaf7e65c4565'
-CROSSHAIRS_APP_SHA = 'eac5774ab11632dfeced050cd898eda50f62142a7cfe9a3a4148adb8da7c2816'
+CROSSHAIRS_APP_SHA = '6411a89c473a60930e509540924dcd0094ce345bf5f6ce8012cf924f53329ca4'
 PYTHON = {'mod_white_blade': 'res/scripts/client/gui/mods/mod_white_blade.pyc',
           'white_blade_minimum': 'res/scripts/client/white_blade_minimum.pyc',
           'white_blade_geometry': 'res/scripts/client/white_blade_geometry.pyc',
