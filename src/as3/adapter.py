@@ -51,7 +51,7 @@ METHODS='''
         }
         override public function setCenterType(v:Number):void {super.setCenterType(v);refreshStyle(hud());}
         override public function setComponentsAlpha(net:Number,center:Number,reload:Number,hp:Number,clip:Number,time:Number,other:Number):void {
-            super.setComponentsAlpha(net,center,reload,hp,clip,time,other);refreshStyle(hud());
+            super.setComponentsAlpha(NET_ALPHA,center,reload,hp,clip,time,other);refreshStyle(hud());
         }
         private function hideReloadingTimeFields():void {
             if(timerProgressTextField)timerProgressTextField.visible=false;
@@ -100,16 +100,6 @@ METHODS='''
 
 
 SWITCH_METHODS='''
-        // The game reapplies these settings when it activates a view.
-        override public function setVisibleNet(mask:int):void {
-            super.setVisibleNet(mask);
-            if(netMC)netMC.visible=false;
-            if(netSeparator)netSeparator.visible=false;
-        }
-        override public function setNetSeparatorVisible(value:Boolean):void {
-            super.setNetSeparatorVisible(value);
-            if(netSeparator)netSeparator.visible=false;
-        }
         override public function setNetType(value:Number):void {
             super.setNetType(value);
             // The selected frame can replace named timeline children.
@@ -144,4 +134,5 @@ def render(mode):
     body+='public function '+old+'(){super();'+hide_on_init+'addEventListener(Event.ENTER_FRAME,clean);}\n'
     hide_zoom = '            if(zoomTF)zoomTF.visible=false;\n' if mode == 'sniper' else ''
     methods = METHODS.replace('            HIDE_NATIVE_ZOOM\n', hide_zoom).replace('HIDE_ZOOM_NOW ', hide_zoom.strip() + ' ' if hide_zoom else '')
+    methods = methods.replace('NET_ALPHA', 'net' if arty else '0')
     return body + methods + ('' if arty else SWITCH_METHODS) + '\n}}\n'
