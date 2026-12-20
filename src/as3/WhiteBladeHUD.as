@@ -459,7 +459,7 @@ package {
             if(dirty.timeOpacity)fields.remaining.alpha=fields.total.alpha=clamp(data.timeOpacity);
             if(dirty.healthOpacity)fields.health.alpha=clamp(data.healthOpacity);
             if(dirty.arty || dirty.height)put("height",data.arty?number(data.height,0," m"):"");
-            if(dirty.arty || dirty.flight)put("flight",data.arty?number(data.flight,2," s"):"");
+            if(dirty.arty || dirty.flight)put("flight",data.arty&&isFinite(data.flight)?number(data.flight,2," s"):"");
             if(dirty.arty || dirty.splash)put("splash",data.arty&&data.splash>0?number(data.splash,1," m"):"");
             if(data.arty) {
                 if(dirty.arty || remaining || total)mirrorField(fields.remaining,fields.total);

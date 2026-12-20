@@ -1,11 +1,11 @@
 # 纯色瞄准
 
-纯色瞄准是《坦克世界》准星模组，覆盖街机、狙击和火炮战略模式。当前版本 **V4.7.3(2.4.2.2)** 适配《坦克世界》**国服 2.4.2.2**。 [下载与发布说明](<https://github.com/itkzj/solid-color-reticle/releases/tag/V4.7.3(2.4.2.2)>)
+纯色瞄准是《坦克世界》准星模组，覆盖街机、狙击和火炮战略模式。当前版本 **V4.7.4(2.4.2.2)** 适配《坦克世界》**国服 2.4.2.2**。 [下载与发布说明](<https://github.com/itkzj/solid-color-reticle/releases/tag/V4.7.4(2.4.2.2)>)
 
 ## 功能
 
 - **街机与狙击**显示装填倒计时、血量、弹药和瞄准点的等效装甲。穿透概率为客户端估算值，击穿提示随概率渐变，跳弹显示紫色。普通准星保留游戏内的标记样式设置。狙击倍率显示在顶部，射界标尺两侧箭头的间距随倍率变化。
-- **火炮战略模式**显示距离、视野高度、炮弹飞行时间、散布点阵和溅射范围。弹道被障碍物截断时，飞行时间按客户端预测的碰撞点计算。关闭溅射范围后，仍显示炮弹飞行时间和视野高度。
+- **火炮战略模式**显示距离、视野高度、游戏提供的炮弹飞行时间、散布点阵和溅射范围。游戏未提供飞行时间时留空。关闭溅射范围后，仍显示炮弹飞行时间和视野高度。
 - **ModMenu 设置**提供最小落弹环、穿深计算、发光大十字、射界标尺、火炮溅射范围和「使用游戏默认瞄准环」六个开关。前五项默认开启。开启原版瞄准环后，实时环和已启用的最小落弹环使用原版样式，火炮模式恢复原版散布点阵。关闭穿深计算后，发光大十字沿用游戏的穿透提示颜色。未安装 ModMenu 时使用默认配置。
 - **发光大十字**的大小可调至 5%–200%，默认 100%。离中心距离可调至 0%–100%，默认 5%。0% 对应炮口准星中心，100% 对应画面短边的三分之一。调整大小时，光刃以内端为支点缩放。
 - **装填提示**在中文客户端装填完成时显示 `Ready`。单发车显示一项装填时间，弹夹车同时显示整夹装填时间和发间装填时间。
@@ -29,10 +29,10 @@ python27/python.exe                  Python 2.7，用于生成游戏加载的字
 在仓库根目录运行下列命令，将前两个参数替换为游戏的 `res/packages` 目录和你的工具目录。请在仓库之外选择一个尚未存在的输出 ZIP 路径。
 
 ```powershell
-python build_tools/build_local.py "D:/Games/World_of_Tanks_CN/res/packages" "D:/wot-build-tools" "../solid-color-reticle-V4.7.3(2.4.2.2).zip"
+python build_tools/build_local.py "D:/Games/World_of_Tanks_CN/res/packages" "D:/wot-build-tools" "../solid-color-reticle-V4.7.4(2.4.2.2).zip"
 ```
 
-当前 V4.7.3(2.4.2.2) 安装包随带 Aslain ModMenu v2.1.22 和 OpenWG Gameface v1.2.2。每次构建都会从 GitHub 查询并下载 [Aslain ModMenu](https://github.com/Aslain/modmenu/releases/latest) 最新正式版，同时从 GitLab 下载已验证的 [OpenWG Gameface v1.2.2](https://gitlab.com/openwg/wot.gameface/-/releases/v1.2.2)。构建需要联网，下载或校验失败时会停止生成安装包。如果日后 ModMenu 提高 Gameface 的最低版本要求，需更新构建器固定的 Gameface 版本。
+当前 V4.7.4(2.4.2.2) 安装包随带 Aslain ModMenu v2.1.22 和 OpenWG Gameface v1.2.2。每次构建都会从 GitHub 查询并下载 [Aslain ModMenu](https://github.com/Aslain/modmenu/releases/latest) 最新正式版，同时从 GitLab 下载已验证的 [OpenWG Gameface v1.2.2](https://gitlab.com/openwg/wot.gameface/-/releases/v1.2.2)。构建需要联网，下载或校验失败时会停止生成安装包。如果日后 ModMenu 提高 Gameface 的最低版本要求，需更新构建器固定的 Gameface 版本。
 
 ## 安装与卸载
 
