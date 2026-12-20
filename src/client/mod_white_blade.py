@@ -65,7 +65,6 @@ class _Bridge(object):
         self.panel = panel
         self.options = white_blade_settings.snapshot()
         self.callback = None
-        self.flights = {}
         self.reload_gun = None
         self.full_reload = _NAN
         self.vehicle_id = None
@@ -307,24 +306,12 @@ class _Bridge(object):
         if vehicle_id != self.vehicle_id:
             if self.vehicle_id is not None:
                 self.clear_colors()
-            self.flights.clear()
             self.reload_gun = None
             self.full_reload = _NAN
             self.vehicle_id = vehicle_id
             vehicle_type = getattr(vehicle.typeDescriptor, 'type', None) if vehicle is not None else None
             self.is_spg = getattr(vehicle_type, 'classTag', None) == 'SPG'
         return vehicle
-
-    def observe_flights(self, values):
-        vehicle = self.vehicle()
-        if not values or vehicle is None:
-            self.flights.clear()
-            return
-        valid = tuple(shot.shell.compactDescr for shot in vehicle.typeDescriptor.gun.shots)
-        # Native __onShellsUpdated sends a one-element delta, not a snapshot.
-        for row in values:
-            if isinstance(row, dict) and row.get('shellIntCD') in valid:
-                self.flights[row['shellIntCD']] = _number(row.get('flyTime'))
 
     def full_reload_time(self, gun, clip_size, base, interval):
         if gun is not self.reload_gun:
@@ -353,7 +340,6 @@ class _Bridge(object):
                 data['health'] = _number(vehicle.health)
                 data['maxHealth'] = _number(vehicle.maxHealth)
         except Exception:
-            self.flights.clear()
             _log('vehicle state')
         ammo = None
         base_reload = _NAN
@@ -375,9 +361,8 @@ class _Bridge(object):
                 _log('gun reload settings')
             try:
                 current = ammo.getCurrentShellCD()
-                data['flight'] = self.flights.get(current, _NAN)
                 if vehicle is not None:
-                    for shot in vehicle.typeDescriptor.gun.shots:
+                    for index, shot in enumerate(vehicle.typeDescriptor.gun.shots):
                         shell = shot.shell
                         if shell.compactDescr != current:
                             continue
@@ -389,6 +374,14 @@ class _Bridge(object):
                         if self.options['splash']:
                             # Native vehicles._readShellLocal supplies the shell's explosion radius.
                             data['splash'] = _number(getattr(shell.type, 'explosionRadius', None))
+                        if self.is_spg:
+                            player = BigWorld.player()
+                            if player is not None and player.getVehicleAttached() is vehicle:
+                                # Read the native trajectory result before the stock HUD maps NOT_HIT to -1.
+                                states = self.panel.sessionProvider.shared.crosshair.getSPGShotsIndicatorState()
+                                state = states.get(index) if states else None
+                                if isinstance(state, (tuple, list)) and len(state) > 1:
+                                    data['flight'] = _number(state[1])
                         break
             except Exception:
                 _log('current shell')
@@ -472,7 +465,6 @@ class _Bridge(object):
         callback, self.callback = self.callback, None
         self.panel = None
         self.geometry = None
-        self.flights.clear()
         if callback is not None:
             try:
                 BigWorld.cancelCallback(callback)
@@ -515,15 +507,13 @@ def init():
 
     original_populate = CrosshairPanelContainer._populate
     original_dispose = CrosshairPanelContainer._dispose
-    original_flights = CrosshairPanelContainerMeta.as_setShotFlyTimesS
     original_color = CrosshairPanelContainerMeta.as_setGunMarkerColorS
 
     def populate(panel, *args, **kwargs):
         global _active
         if not enabled():
             return original_populate(panel, *args, **kwargs)
-        # Reserve state before native plugin startup so its first flight event is
-        # captured. Polling only starts AFTER the native populate has succeeded.
+        # Polling only starts after the native populate has succeeded.
         try:
             _stop()
             _active = _Bridge(panel)
@@ -549,15 +539,6 @@ def init():
             if enabled():
                 _stop(panel)
 
-    def flights(panel, values, *args, **kwargs):
-        result = original_flights(panel, values, *args, **kwargs)
-        if enabled() and _active is not None and _active.panel is panel:
-            try:
-                _active.observe_flights(values)
-            except Exception:
-                _log('flight update')
-        return result
-
     def marker_color(panel, name, color, *args, **kwargs):
         state = _active if enabled() and _active is not None and _active.panel is panel else None
         previous = state.marker_names.get(name) if state is not None else None
@@ -575,7 +556,6 @@ def init():
     try:
         add_hook(CrosshairPanelContainer, '_populate', populate)
         add_hook(CrosshairPanelContainer, '_dispose', dispose)
-        add_hook(CrosshairPanelContainerMeta, 'as_setShotFlyTimesS', flights)
         add_hook(CrosshairPanelContainerMeta, 'as_setGunMarkerColorS', marker_color)
     except Exception:
         fini()
