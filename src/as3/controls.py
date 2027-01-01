@@ -213,19 +213,28 @@ GUN = '''
 '''
 
 MINIMUM = '''
+    private var whiteBladeScale:Number=1;
+    private function applyWhiteBladeScale():void {
+        if (!(whiteBladeScale>0) || !isFinite(whiteBladeScale)) whiteBladeScale=1;
+        var radius:DisplayObjectContainer=radiusMC as DisplayObjectContainer;
+        if (!radius) return;
+        for (var i:int=0;i<radius.numChildren;i++) {
+            var mixing:Object=radius.getChildAt(i);
+            if ("setWhiteBladeScale" in mixing) mixing.setWhiteBladeScale(whiteBladeScale);
+        }
+    }
     override public function setScale(value:Number):void {
         super.setScale(value);
-        var radius:DisplayObjectContainer=radiusMC as DisplayObjectContainer;
-        if (radius) {
-            for (var i:int=0;i<radius.numChildren;i++) {
-                var mixing:Object=radius.getChildAt(i);
-                if ("setWhiteBladeScale" in mixing) mixing.setWhiteBladeScale(value);
-            }
-        }
+        if (value>0 && isFinite(value)) whiteBladeScale=value;
+        applyWhiteBladeScale();
         if (name.indexOf("solidReticleMinimum")==0) {
             gunTag.visible=false;
             aimDamage.visible=false;
         }
+    }
+    override protected function draw():void {
+        super.draw();
+        applyWhiteBladeScale();
     }
 '''
 

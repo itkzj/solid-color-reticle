@@ -20,7 +20,7 @@ package {
         public static function ring(g:Graphics, progress:Number, solid:Boolean, bold:Boolean, scale:Number=1):void {
             g.clear();
             if (!(scale>0) || !isFinite(scale)) scale=1;
-            var ink:Number=(bold?8:4)*scale;
+            var ink:Number=(bold?4.4:2.2)*scale;
             var ticks:Number=ringProgress(progress,solid);
             for (var pass:int=0;pass<2;pass++) {
                 if (solid) {
