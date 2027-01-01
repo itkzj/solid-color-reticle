@@ -35,6 +35,8 @@ RING = '''
     private var current:Number=NaN;
     private var drawn:Number=NaN;
     private var drawnBold:Boolean;
+    private var drawnScale:Number=NaN;
+    private var interfaceScale:Number=1;
     private var nativeRing:Boolean=false;
     private var stockChildren:Dictionary;
     private var nativeProgress:Number=NaN;
@@ -58,6 +60,11 @@ RING = '''
             if (isFinite(nativeProgress)) setReloadingAsPercent(nativeProgress,true);
             if (nativeState!=null) setReloadingState(nativeState);
         }
+    }
+    public function setWhiteBladeScale(value:Number):void {
+        if (!(value>0) || !isFinite(value)) return;
+        interfaceScale=value;
+        paint(isFinite(current)?current:progress);
     }
     private function hideStock():void {
         if (!stockChildren) stockChildren=new Dictionary(true);
@@ -113,10 +120,11 @@ RING = '''
         if (!ink) return;
         current=value;
         var key:Number=SolidReticleArt.ringProgress(value,SOLID);
-        if (drawn==key && drawnBold==bold) return;
+        if (drawn==key && drawnBold==bold && drawnScale==interfaceScale) return;
         drawn=key;
         drawnBold=bold;
-        SolidReticleArt.ring(ink.graphics,value,SOLID,bold);
+        drawnScale=interfaceScale;
+        SolidReticleArt.ring(ink.graphics,value,SOLID,bold,interfaceScale);
     }
 '''
 
@@ -207,6 +215,13 @@ GUN = '''
 MINIMUM = '''
     override public function setScale(value:Number):void {
         super.setScale(value);
+        var radius:DisplayObjectContainer=radiusMC as DisplayObjectContainer;
+        if (radius) {
+            for (var i:int=0;i<radius.numChildren;i++) {
+                var mixing:Object=radius.getChildAt(i);
+                if ("setWhiteBladeScale" in mixing) mixing.setWhiteBladeScale(value);
+            }
+        }
         if (name.indexOf("solidReticleMinimum")==0) {
             gunTag.visible=false;
             aimDamage.visible=false;
@@ -295,7 +310,7 @@ def render(name):
         methods = RING.replace('SOLID', str(solid).lower()).replace('PROGRESS', str(solid or name == 'radius_bar').lower())
         init = ('stop(); ink=new Shape(); addChild(ink); hideStock(); '
                 + ('ink.rotation=90; ' if solid else '') + 'paint();')
-    return ('package { import flash.display.DisplayObject; import flash.display.MovieClip; '
+    return ('package { import flash.display.DisplayObject; import flash.display.DisplayObjectContainer; import flash.display.MovieClip; '
             'import flash.display.Shape; import flash.geom.ColorTransform; import flash.geom.Matrix; '
             'import flash.events.Event; import flash.utils.Dictionary; import flash.utils.getTimer; public class '
             + name + ' extends ' + base(name) + ' { public function ' + name + '() { super();'

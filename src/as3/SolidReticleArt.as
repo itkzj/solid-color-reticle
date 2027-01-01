@@ -17,19 +17,20 @@ package {
             return solid?progress:Math.ceil(progress*TICKS);
         }
 
-        public static function ring(g:Graphics, progress:Number, solid:Boolean, bold:Boolean):void {
+        public static function ring(g:Graphics, progress:Number, solid:Boolean, bold:Boolean, scale:Number=1):void {
             g.clear();
-            var ink:Number=bold?8:4;
+            if (!(scale>0) || !isFinite(scale)) scale=1;
+            var ink:Number=(bold?8:4)*scale;
             var ticks:Number=ringProgress(progress,solid);
             for (var pass:int=0;pass<2;pass++) {
                 if (solid) {
                     if (!pass || progress<=0 || progress>=1) {
-                        stroke(g,ink+(pass?0:2),pass?(progress>=1?GREEN:WHITE):BACK,LineScaleMode.NONE);
+                        stroke(g,ink+(pass?0:2*scale),pass?(progress>=1?GREEN:WHITE):BACK,LineScaleMode.NONE);
                         g.drawCircle(0,0,RADIUS);
                     } else {
                         stroke(g,ink,WHITE,LineScaleMode.NONE);
                         arc(g,progress,1);
-                        stroke(g,ink+2,BACK,LineScaleMode.NONE);
+                        stroke(g,ink+2*scale,BACK,LineScaleMode.NONE);
                         arc(g,0,progress);
                         stroke(g,ink,GREEN,LineScaleMode.NONE);
                         arc(g,0,progress);
@@ -39,7 +40,7 @@ package {
                         var angle:Number=i*Math.PI*2/TICKS-Math.PI/2;
                         var x:Number=Math.cos(angle), y:Number=Math.sin(angle);
                         var color:uint=pass?(i<ticks?GREEN:WHITE):BACK;
-                        stroke(g,(bold?1.25:.75)+(pass?0:1.25),color,LineScaleMode.NONE);
+                        stroke(g,((bold?1.25:.75)+(pass?0:1.25))*scale,color,LineScaleMode.NONE);
                         tick(g,x,y,bold,color);
                     }
                 }

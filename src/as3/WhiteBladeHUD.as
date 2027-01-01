@@ -527,7 +527,7 @@ package {
                 var verticalX:Number=rx*Math.sin(angle),verticalY:Number=ry*Math.cos(angle);
                 fields.splash.y=sy+Math.sqrt(verticalX*verticalX+verticalY*verticalY)+10;
                 for(var pass:int=0;pass<2;pass++) {
-                    footprint.graphics.lineStyle(pass?4:6,pass?ORANGE:0x10181E,1,false,LineScaleMode.NONE,CapsStyle.ROUND,JointStyle.ROUND);
+                    footprint.graphics.lineStyle(pass?4:6,pass?ORANGE:0x10181E,1,false,LineScaleMode.NORMAL,CapsStyle.ROUND,JointStyle.ROUND);
                     footprint.graphics.drawEllipse(-rx,-ry,rx*2,ry*2);
                 }
             }
